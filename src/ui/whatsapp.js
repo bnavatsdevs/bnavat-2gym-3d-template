@@ -1,0 +1,1 @@
+import CONFIG from "../../config.js";export function waUrl(message){return "https://wa.me/"+CONFIG.brand.whatsappNumber+"?text="+encodeURIComponent(message)}export function bookMessage(subject){return "Hello "+CONFIG.brand.name+"! I'd like to know more about "+subject+". Please help me book a session."}

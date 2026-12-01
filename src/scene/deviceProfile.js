@@ -1,0 +1,1 @@
+export function getDeviceProfile(){const mobile=matchMedia("(max-width: 700px)").matches;const memory=navigator.deviceMemory||4;const cores=navigator.hardwareConcurrency||4;const low=mobile||memory<=4||cores<=4;return{pixelRatio:Math.min(devicePixelRatio||1,low?1.35:2),shadows:!low,antialias:!low,segments:low?12:20,lowPower:low}}
