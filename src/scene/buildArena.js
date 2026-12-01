@@ -13,6 +13,29 @@ for(let x of [-1.15,-.35]){box(.09,2.2,.12,m.steel,x,1.1,-.5);box(.1,.1,.5,m.bla
 for(let i=0;i<3;i++){let x=-3.6+i*.9,z=-2.7;box(.62,.12,1.35,m.black,x,.25,z);box(.55,.04,.95,m.steel,x,.34,z);box(.08,1.15,.08,m.black,x,.85,z-.52);box(.75,.06,.08,m.steel,x,1.4,z-.52);cyl(.18,.18,.08,m.orange,x,.75,z+.35)}
 // entry posts
 for(let x of [3.8,4.2]){cyl(.08,.08,.85,m.steel,x,.42,1.5);cyl(.12,.12,.06,m.orange,x,.86,1.5)}
-// geometric walking figures
-const people=[];for(let i=0;i<4;i++){const g=new THREE.Group();g.position.set(-1.4+i*.85,.12,2.7-i*.45);g.userData.phase=i*1.7;const ceramic=i%2===0?m.ceramic:m.black;const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.48,4,8),ceramic);torso.position.y=.85;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),i%2?m.ceramic:m.orange);head.position.y=1.25;g.add(head);const limbs=[];for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.38,3,7),m.black);leg.position.set(s*.1,.35,0);g.add(leg);limbs.push(leg);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.05,.32,3,7),ceramic);arm.position.set(s*.22,.88,0);g.add(arm);limbs.push(arm)}g.userData.limbs=limbs;root.add(g);people.push(g)}
+// Geometric members patrol four clear floor lanes; waypoint routes avoid equipment footprints.
+const patrols=[
+ {points:[[-3.85,3.2],[1.55,3.2]],speed:.58},
+ {points:[[-1.0,.92],[.82,.92]],speed:.48},
+ {points:[[3.05,-2.05],[3.05,1.35]],speed:.52},
+ {points:[[1.35,-3.15],[3.8,-3.15],[3.8,-1.85],[1.35,-1.85]],speed:.62}
+];
+const people=[];
+for(let i=0;i<patrols.length;i++){
+ const patrol=patrols[i],g=new THREE.Group(),ceramic=i%2===0?m.ceramic:m.black;
+ g.position.set(patrol.points[0][0],.12,patrol.points[0][1]);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.48,4,8),ceramic);
+ torso.position.y=.85;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),i%2?m.ceramic:m.orange);
+ head.position.y=1.25;g.add(head);
+ const legPivots=[],armPivots=[];
+ for(const side of [-1,1]){
+  const legPivot=new THREE.Group();legPivot.position.set(side*.1,.53,0);g.add(legPivot);
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.42,3,7),m.black);leg.position.y=-.27;legPivot.add(leg);legPivots.push(legPivot);
+  const armPivot=new THREE.Group();armPivot.position.set(side*.22,1.02,0);g.add(armPivot);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.05,.34,3,7),ceramic);arm.position.y=-.22;armPivot.add(arm);armPivots.push(armPivot);
+ }
+ g.userData={patrol,waypointIndex:1,speed:patrol.speed,legPivots,armPivots,phase:i*1.45};
+ root.add(g);people.push(g);
+}
 const grid=new THREE.GridHelper(9,18,0x51565c,0x34383d);grid.position.y=-.015;root.add(grid);return{root,people,hotspotAnchors:[[-3,1,1.8],[2,1,-.5],[-2.7,1,-2.4],[3.5,1,2.6]]};}
